@@ -1,34 +1,58 @@
 :root {
+
     /* Brand colors */
+
     --color-primary: #DE3163;
     --color-secondary: #E195AB;
-    --color-background: #FFEDFA;
     --color-accent: #F5D1DF;
 
-    /* Neutral colors */
+    /* Backgrounds */
+
+    --color-background: #FFEDFA;
     --color-white: #FFFFFF;
-    --color-text: #402631;
-    --color-text-muted: #87586B;
+    --color-surface: #FAF8FA;
+
+    /* Pastel colors */
+
+    --color-pink-soft: #FCE8EF;
+    --color-peach-soft: #FFF0E7;
+    --color-lavender-soft: #F4EFFA;
+
+    /* Text */
+
+    --color-text: #292129;
+    --color-text-muted: #777078;
+    --color-border: #EDE7EB;
 
     /* Typography */
-    --font-heading: Georgia, serif;
-    --font-body: Arial, sans-serif;
+
+    --font-heading: "Plus Jakarta Sans", sans-serif;
+    --font-body: "Plus Jakarta Sans", sans-serif;
 
     /* Spacing */
+
     --space-xs: 4px;
     --space-sm: 8px;
     --space-md: 16px;
     --space-lg: 24px;
     --space-xl: 32px;
+    --space-2xl: 48px;
 
     /* Border radius */
+
     --radius-sm: 8px;
     --radius-md: 16px;
     --radius-lg: 24px;
     --radius-full: 999px;
 
     /* Transitions */
+
     --transition-fast: 150ms ease;
     --transition-normal: 300ms ease;
     --transition-slow: 600ms ease;
+
+    /* Layout */
+
+    --layout-max-width: 480px;
+    --bottom-nav-height: 76px;
 }
