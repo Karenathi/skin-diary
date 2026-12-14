@@ -11,6 +11,8 @@ import {
     ROUTES
 } from "./utils/constants.js";
 
+import { Settings } from "./pages/Settings.js";
+
 
 const app = document.querySelector("#app");
 
@@ -18,6 +20,7 @@ function registerRoutes() {
 
     Router.register(ROUTES.ONBOARDING, Onboarding);
     Router.register(ROUTES.HOME, Home);
+    Router.register(ROUTES.SETTINGS, Settings);
 }
 
 function init() {
