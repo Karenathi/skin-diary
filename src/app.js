@@ -12,6 +12,7 @@ import {
 } from "./utils/constants.js";
 
 import { Settings } from "./pages/Settings.js";
+import { Products } from "./pages/Products.js";
 
 
 const app = document.querySelector("#app");
@@ -21,6 +22,7 @@ function registerRoutes() {
     Router.register(ROUTES.ONBOARDING, Onboarding);
     Router.register(ROUTES.HOME, Home);
     Router.register(ROUTES.SETTINGS, Settings);
+    Router.register(ROUTES.PRODUCTS, Products);
 }
 
 function init() {
