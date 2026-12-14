@@ -1,0 +1,376 @@
+/* Main layout */
+
+.onboarding-screen {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 480px;
+    min-height: 100dvh;
+
+    margin: 0 auto;
+
+    padding:
+        calc(24px + env(safe-area-inset-top, 0px))
+        24px
+        calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Header */
+
+.onboarding-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.onboarding-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.onboarding-brand {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    color: var(--color-primary);
+}
+
+.step-counter {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.back-button {
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: var(--radius-full);
+
+    background: var(--color-white);
+    color: var(--color-primary);
+
+    font-size: 22px;
+}
+
+.back-button:disabled {
+    visibility: hidden;
+}
+
+/* Content */
+
+.onboarding-content {
+    flex: 1;
+    padding: var(--space-xl) 0;
+
+    animation: fadeInUp 0.35s ease both;
+}
+
+.onboarding-content h1 {
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.2;
+
+    color: var(--color-primary);
+}
+
+.step-description {
+    margin-top: var(--space-sm);
+    margin-bottom: var(--space-lg);
+
+    color: var(--color-text-muted);
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Welcome */
+
+.welcome-content {
+    text-align: center;
+}
+
+.onboarding-logo {
+    width: 120px;
+    height: 120px;
+
+    object-fit: contain;
+    margin: 0 auto var(--space-lg);
+}
+
+/* Inputs */
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    margin-top: var(--space-xl);
+}
+
+.input-group label {
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.input-group input {
+    width: 100%;
+    padding: 16px;
+
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-md);
+
+    background: var(--color-white);
+    color: var(--color-text);
+
+    font-size: 16px;
+}
+
+.input-group input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Options */
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.option-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 60px;
+    padding: 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    background: var(--color-white);
+    color: var(--color-text);
+
+    text-align: left;
+
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.option-card.selected {
+    background-color: #F5D1DF;
+    border-color: var(--color-primary);
+}
+
+.option-icon {
+    flex-shrink: 0;
+    font-size: 25px;
+}
+
+.option-content {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.option-label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.option-description {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+.option-check {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--color-secondary);
+    border-radius: 50%;
+
+    font-size: 12px;
+}
+
+.option-card.selected .option-check {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.goals-list .option-card.selected {
+    background-color: var(--color-accent);
+    border-color: #839B50;
+}
+
+.option-icon {
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-md);
+
+    color: var(--color-primary);
+}
+
+.option-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.5;
+}
+
+.option-check svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2;
+}
+
+.goals-list .option-card.selected {
+    background-color: var(--color-accent);
+    border-color: var(--color-primary);
+}
+.barrier-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: var(--space-md);
+    padding: var(--space-md);
+
+    background-color: var(--color-accent);
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-md);
+
+    color: var(--color-text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.barrier-message svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--color-primary);
+    stroke-width: 1.5;
+}
+
+/* Summary */
+
+.profile-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+
+    padding: var(--space-lg);
+
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+}
+
+.profile-summary h2 {
+    font-size: 22px;
+    color: var(--color-primary);
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.summary-item span {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.summary-item strong {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* Footer */
+
+.onboarding-footer {
+    margin-top: auto;
+}
+
+.continue-button {
+    width: 100%;
+    padding: 17px;
+
+    border: none;
+    border-radius: var(--radius-full);
+
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    font-size: 15px;
+    font-weight: 600;
+
+    transition: opacity var(--transition-fast);
+}
+
+.continue-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.onboarding-error {
+    color: var(--color-primary);
+    font-size: 13px;
+}
+
+.onboarding-error:not(:empty) {
+    margin-bottom: var(--space-sm);
+}
+
+.onboarding-screen button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+
+.back-button {
+    display: grid;
+    place-items: center;
+}
+
+.continue-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+.back-button svg,
+.continue-button svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
+}
