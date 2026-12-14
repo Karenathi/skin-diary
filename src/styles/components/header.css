@@ -1,0 +1,57 @@
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 16px 0 24px;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--color-primary);
+    text-decoration: none;
+
+    font-family: var(--font-heading);
+    font-size: 27px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -1.5px;
+}
+
+.app-brand svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+
+    transform: rotate(-12deg);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-icon-button {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: var(--radius-full);
+
+    background: var(--color-surface);
+    color: var(--color-text);
+
+    text-decoration: none;
+}
+
+.header-icon-button svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.6;
+}

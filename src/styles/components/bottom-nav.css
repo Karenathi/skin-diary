@@ -1,0 +1,98 @@
+.bottom-nav {
+    position: fixed;
+
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 100;
+
+    background: var(--color-white);
+    border-top: 1px solid var(--color-border);
+
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+
+    max-width: var(--layout-max-width);
+    min-height: var(--bottom-nav-height);
+
+    margin: 0 auto;
+    padding: 8px 12px;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.nav-icon {
+    display: grid;
+    place-items: center;
+
+    width: 46px;
+    height: 34px;
+
+    border-radius: var(--radius-md);
+
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.nav-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.7;
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.nav-item.active {
+    color: var(--color-primary);
+}
+
+.nav-item.active .nav-icon {
+    background: var(--color-pink-soft);
+}
+
+.nav-item.active .nav-label {
+    font-weight: 700;
+}
+
+/* Central scan button */
+
+.nav-item.featured .nav-icon {
+    width: 48px;
+    height: 48px;
+
+    border-radius: var(--radius-full);
+
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.nav-item.featured .nav-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.nav-item:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
