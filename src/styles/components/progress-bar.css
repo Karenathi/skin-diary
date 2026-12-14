@@ -1,0 +1,22 @@
+.progress-bar {
+    display: flex;
+    width: 100%;
+    gap: var(--space-xs);
+}
+
+.progress-segment {
+    flex: 1;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-secondary);
+    opacity: 0.35;
+
+    transition:
+        background-color var(--transition-normal),
+        opacity var(--transition-normal);
+}
+
+.progress-segment.active {
+    background-color: var(--color-primary);
+    opacity: 1;
+}

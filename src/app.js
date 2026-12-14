@@ -1,9 +1,52 @@
 import { Splash } from "./pages/Splash.js";
+import { Onboarding } from "./pages/Onboarding.js";
+import { Home } from "./pages/Home.js";
+
+import { Router } from "./router.js";
+import { StorageService } from "./services/storage.service.js";
+
+import {
+    APP_CONFIG,
+    STORAGE_KEYS,
+    ROUTES
+} from "./utils/constants.js";
+
 
 const app = document.querySelector("#app");
 
+function registerRoutes() {
+
+    Router.register(ROUTES.ONBOARDING, Onboarding);
+    Router.register(ROUTES.HOME, Home);
+}
+
 function init() {
+
+    // Display splash screen
+
     app.innerHTML = Splash();
+
+    // Register application routes
+
+    registerRoutes();
+
+    // Determine initial route
+
+    setTimeout(() => {
+
+        const profile = StorageService.get(
+            STORAGE_KEYS.USER_PROFILE
+        );
+
+        const initialRoute = profile?.onboardingCompleted
+            ? ROUTES.HOME
+            : ROUTES.ONBOARDING;
+
+        history.replaceState(null, "", initialRoute);
+
+        Router.init(app);
+
+    }, APP_CONFIG.SPLASH_DURATION);
 }
 
 init();
