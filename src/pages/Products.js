@@ -836,7 +836,12 @@ export function Products() {
                 }
                 if (!chips.children.length) chips.textContent = "Not available";
                 keys.append(chips);
-                const full = section("Ingredients from source", "list");
+                const full = section(
+                    product.ingredientSource === "Manually entered"
+                        ? "Manually entered ingredients"
+                        : "Ingredients from source",
+                    "list"
+                );
                 const list = document.createElement("ol");
                 list.className = "product-inci-list";
                 const rawIngredients = String(product.ingredients || "");
@@ -869,7 +874,10 @@ export function Products() {
                 else full.append(document.createTextNode("Not available"));
                 const source = document.createElement("p");
                 source.className = "product-ingredient-source";
-                source.textContent = "Online ingredient lists may differ from your packaging.";
+                source.textContent =
+                    product.ingredientSource === "Manually entered"
+                        ? "Source: Manually entered. Not independently verified."
+                        : "Online ingredient lists may differ from your packaging.";
                 try {
                     const url = new URL(product.ingredientSourceUrl);
                     if (["https:", "http:"].includes(url.protocol)) {
