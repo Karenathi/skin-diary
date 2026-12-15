@@ -1,0 +1,4 @@
+import { createSkinCheckIn } from '../models/SkinCheckIn.js';
+function open() { return new Promise((resolve,reject)=>{ const r=indexedDB.open('SkinDiaryCheckIns',1); r.onupgradeneeded=()=>r.result.createObjectStore('checkins',{keyPath:'id'}); r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); }); }
+async function run(mode, action) { const db=await open(); return new Promise((resolve,reject)=>{ const tx=db.transaction('checkins',mode); const r=action(tx.objectStore('checkins')); tx.oncomplete=()=>{db.close();resolve(r.result);}; tx.onabort=tx.onerror=()=>{db.close();reject(tx.error);}; }); }
+export const SkinCheckInService={ get(date,period){return run('readonly',s=>s.get(`${date}-${period}`));}, save(data){return run('readwrite',s=>s.put(createSkinCheckIn({...data,id:`${data.date}-${data.period}`})));} };
