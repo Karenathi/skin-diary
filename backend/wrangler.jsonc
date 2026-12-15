@@ -1,0 +1,10 @@
+{
+    "name": "skindiary-api",
+    "main": "src/index.js",
+    "compatibility_date": "2026-12-15",
+    "workers_dev": false,
+    "dev": {
+        "ip": "127.0.0.1",
+        "port": 8787
+    }
+}

@@ -461,9 +461,10 @@ export function ProductForm({
 
                 const identifiedProduct =
 
-                    await ProductIdentificationService.identify(
-                        name
-                    );
+                await ProductIdentificationService.identify(
+                    name,
+                    pendingPhoto
+                )
 
 
                 if (!form.isConnected) {
@@ -540,3 +541,4 @@ export function ProductForm({
     return form;
 
 }
+
