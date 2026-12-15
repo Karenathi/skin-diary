@@ -1,3 +1,4 @@
+import { Journal } from "./pages/Journal.js";
 import { Splash } from "./pages/Splash.js";
 import { Onboarding } from "./pages/Onboarding.js";
 import { Home } from "./pages/Home.js";
@@ -21,6 +22,7 @@ function registerRoutes() {
 
     Router.register(ROUTES.ONBOARDING, Onboarding);
     Router.register(ROUTES.HOME, Home);
+Router.register(ROUTES.JOURNAL, Journal);
     Router.register(ROUTES.SETTINGS, Settings);
     Router.register(ROUTES.PRODUCTS, Products);
 }

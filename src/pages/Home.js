@@ -1,3 +1,4 @@
+import { JournalService, dayKey } from "../services/journal.service.js";
 import { Header } from "../components/Header.js";
 import { BottomNav } from "../components/BottomNav.js";
 import { SkinConcernCard } from "../components/SkinConcernCard.js";
@@ -153,9 +154,9 @@ export function Home() {
 
                         <div class="routine-grid">
 
-                            ${RoutineCard("am")}
+                            ${RoutineCard("am", JournalService.get(dayKey()).am.length > 0)}
 
-                            ${RoutineCard("pm")}
+                            ${RoutineCard("pm", JournalService.get(dayKey()).pm.length > 0)}
 
                         </div>
 

@@ -1,0 +1,339 @@
+.ra-card {
+    margin: 24px 0;
+    padding: 18px;
+    background: #FFFFFF;
+    border: 1px solid #EDE7EB;
+    border-radius: 20px;
+    color: #292129;
+}
+
+.ra-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.ra-heading > svg {
+    width: 26px;
+    height: 26px;
+    color: #DE3163;
+    flex-shrink: 0;
+}
+
+.ra-heading h3 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ra-heading p {
+    font-size: 11px;
+    color: #777078;
+    margin-top: 4px;
+}
+
+.ra-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.ra-status > svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.ra-status strong {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ra-status p {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ra-good {
+    background: #E8F3F0;
+    color: #39765F;
+}
+
+.ra-caution {
+    background: #FFF0E7;
+    color: #986020;
+}
+
+.ra-adjust {
+    background: #FCE8EF;
+    color: #AD3151;
+}
+
+.ra-unknown {
+    background: #F5F3F5;
+    color: #777078;
+}
+
+.ra-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.ra-card h4 svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.ra-product {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #EDE7EB;
+}
+
+.ra-photo {
+    width: 58px;
+    height: 68px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #FAF8FA;
+    flex-shrink: 0;
+}
+
+.ra-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #DE3163;
+}
+
+.ra-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ra-product-info strong {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ra-product-info small {
+    display: block;
+    color: #777078;
+    font-size: 10px;
+    margin: 4px 0;
+}
+
+.ra-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0;
+}
+
+.ra-chips span {
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #FCE8EF;
+    color: #B52D56;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ra-benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: #39765F;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 6px;
+}
+
+.ra-benefit svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.ra-muted {
+    color: #777078;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.ra-warnings,
+.ra-coach {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 14px;
+}
+
+.ra-warnings {
+    background: #FFF0E7;
+    color: #986020;
+}
+
+.ra-coach {
+    background: #FFF5F8;
+    color: #B52D56;
+}
+
+.ra-warnings p,
+.ra-coach p {
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 8px;
+}
+
+.ra-disclaimer {
+    color: #777078;
+    font-size: 10px;
+    line-height: 1.7;
+    margin-top: 16px;
+}
+
+.ra-partial {
+    background: #FFF5E8;
+    color: #986020;
+}
+
+.ra-essentials {
+    padding: 16px;
+    margin-bottom: 22px;
+    border: 1px solid #EDE7EB;
+    border-radius: 16px;
+    background: #FFFFFF;
+}
+
+.ra-essentials h4 {
+    color: #DE3163;
+}
+
+.ra-structure-title {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.ra-essential-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F1E8ED;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ra-essential-row:last-child {
+    border-bottom: none;
+}
+
+.ra-essential-row svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.ra-essential-row small {
+    margin-left: auto;
+    color: #777078;
+    font-size: 10px;
+    font-weight: 500;
+    text-align: right;
+}
+
+.ra-present {
+    color: #39765F;
+}
+
+.ra-absent {
+    color: #B57936;
+}
+
+.ra-essentials .ra-muted {
+    margin-top: 12px;
+}
+
+/* Routine structure verdict */
+
+.ra-primary-verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    background: #FFFFFF;
+    border: 1px solid #EDE7EB;
+    border-radius: 16px;
+}
+
+.ra-verdict-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ra-verdict-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.ra-verdict-good {
+    background: #EAF5EF;
+    color: #39765F;
+}
+
+.ra-verdict-improve {
+    background: #FFF0E7;
+    color: #A66B30;
+}
+
+.ra-primary-verdict strong {
+    display: block;
+    color: #292129;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.ra-primary-verdict p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #494149;
+}
+
+.ra-primary-verdict small {
+    display: block;
+    margin-top: 8px;
+    font-size: 10px;
+    line-height: 1.6;
+    color: #777078;
+}
+
+/* Show structure before partial ingredient status */
+
+.ra-primary-verdict {
+    order: -2;
+}
+

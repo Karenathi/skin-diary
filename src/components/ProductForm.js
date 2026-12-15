@@ -1,3 +1,4 @@
+import { IngredientService } from "../services/ingredient.service.js";
 import { ImageService } from "../services/image.service.js";
 import { ProductIdentificationService } from "../services/product-identification.service.js";
 import { PRODUCT_CATEGORIES, PRODUCT_ROUTINES, PRODUCT_STATUSES, PRODUCT_FREQUENCIES, PRODUCT_PAO } from "../data/products.data.js";
@@ -129,6 +130,73 @@ export function ProductForm({
         </section>
         <label class="product-refresh"><input type="checkbox" name="refreshIngredients"> Search for ingredients again</label>
         ` : ""}
+        
+        <section class="manual-ingredients-section">
+
+            <h3>
+                <i data-lucide="flask-conical"></i>
+                Ingredient information
+            </h3>
+
+            <p class="ingredient-method-description">
+                Choose how to add your ingredients.
+            </p>
+
+            <label class="ingredient-method-option">
+                <input type="radio"
+                       name="ingredientMethod"
+                       value="auto"
+                       checked>
+                <span>
+                    <strong>Automatic search</strong>
+                    <small>Find ingredients online or keep existing information.</small>
+                </span>
+            </label>
+
+            <label class="ingredient-method-option">
+                <input type="radio"
+                       name="ingredientMethod"
+                       value="manual">
+                <span>
+                    <strong>Enter ingredients manually</strong>
+                    <small>Add or correct your ingredient list.</small>
+                </span>
+            </label>
+
+            <label class="ingredient-method-option">
+                <input type="radio"
+                       name="ingredientMethod"
+                       value="skip">
+                <span>
+                    <strong>Skip for now</strong>
+                    <small>Save without ingredient information.</small>
+                </span>
+            </label>
+
+            <div class="manual-ingredients-editor" hidden>
+
+                <label class="product-field">
+                    <span>Full ingredient list (INCI)</span>
+
+                    <textarea
+                        name="manualIngredients"
+                        rows="7"
+                        maxlength="20000"
+                        placeholder="Water, Glycerin, Niacinamide, Panthenol..."
+                    ></textarea>
+                </label>
+
+                <p class="manual-ingredients-help">
+                    Copy the complete ingredient list from
+                    your packaging or the manufacturer's website.
+                </p>
+
+                <p class="manual-ingredients-count"></p>
+
+            </div>
+
+        </section>
+
         <div class="smart-product-info">
             <i data-lucide="sparkles"></i>
 
@@ -199,6 +267,104 @@ export function ProductForm({
     brandInput.value = product?.brand || "";
     nameInput.value = product?.name || "";
     categoryInput.value = product?.category || "";
+
+
+    const manualInput = form.elements.manualIngredients;
+
+    const manualEditor = form.querySelector(
+        ".manual-ingredients-editor"
+    );
+
+    const ingredientCount = form.querySelector(
+        ".manual-ingredients-count"
+    );
+
+    const autoInfo = form.querySelector(
+        ".smart-product-info"
+    );
+
+    const refreshOption = form.querySelector(
+        ".product-refresh"
+    );
+
+    const submitButton = form.querySelector(
+        ".smart-submit-button"
+    );
+
+    function prepareIngredientList(value) {
+
+        const raw = String(value || "");
+
+        if (raw.includes("\\")) {
+            const names = Array.from(
+                raw.matchAll(
+                    /\b\d+\s*(?:\\\s*){2,}([^\\]+?)\s*(?=\\)/g
+                ),
+                match => match[1].trim()
+            ).filter(name =>
+                name &&
+                !/rating|comedogenic|irritancy/i.test(name)
+            );
+
+            if (names.length) return names.join(", ");
+        }
+
+        return raw.trim();
+    }
+
+    manualInput.value = prepareIngredientList(
+        product?.ingredients
+    );
+
+    if (product?.ingredientSource === "Manually entered") {
+        form.elements.ingredientMethod.value = "manual";
+    }
+
+    function updateIngredientMethod() {
+
+        const method = form.elements.ingredientMethod.value;
+
+        manualEditor.hidden = method !== "manual";
+        manualInput.required = method === "manual";
+
+        autoInfo.hidden = method !== "auto";
+
+        if (refreshOption) {
+            refreshOption.hidden = method !== "auto";
+        }
+
+        if (method !== "auto" &&
+            form.elements.refreshIngredients) {
+            form.elements.refreshIngredients.checked = false;
+        }
+
+        submitButton.textContent = product
+            ? "Save changes"
+            : method === "auto"
+                ? "Find my product"
+                : "Save product";
+    }
+
+    function updateIngredientCount() {
+        ingredientCount.textContent =
+            manualInput.value.length + " / 20000 characters";
+    }
+
+    form.querySelectorAll('[name="ingredientMethod"]')
+        .forEach(input => {
+            input.addEventListener(
+                "change",
+                updateIngredientMethod
+            );
+        });
+
+    manualInput.addEventListener(
+        "input",
+        updateIngredientCount
+    );
+
+    updateIngredientMethod();
+    updateIngredientCount();
 
     function personalData() {
         if (!product) return {};
@@ -274,7 +440,9 @@ export function ProductForm({
             element.disabled = busy;
         });
 
-        loadingElement.hidden = !saving || Boolean(product && !form.elements.refreshIngredients?.checked && brandInput.value.trim() === (product.brand || "") && nameInput.value.trim() === product.name && categoryInput.value === product.category);
+        loadingElement.hidden = !saving ||
+            form.elements.ingredientMethod.value !== "auto" ||
+            Boolean(product && !form.elements.refreshIngredients?.checked && brandInput.value.trim() === (product.brand || "") && nameInput.value.trim() === product.name && categoryInput.value === product.category);
     }
 
     async function handlePhoto(file) {
@@ -504,7 +672,31 @@ export function ProductForm({
         const category = categoryInput.value;
 
         const sameIdentity = product && brand === (product.brand || "") && name === product.name && category === product.category;
-        const refresh = Boolean(form.elements.refreshIngredients?.checked);
+
+        const ingredientMethod =
+            form.elements.ingredientMethod.value;
+
+        const refresh = ingredientMethod === "auto" &&
+            Boolean(form.elements.refreshIngredients?.checked);
+
+        const manualIngredients = manualInput.value
+            .replace(/\r?\n/g, ", ")
+            .replace(/\s+/g, " ")
+            .replace(/,\s*,+/g, ", ")
+            .trim()
+            .replace(/^,\s*|\s*,$/g, "");
+
+        if (ingredientMethod === "manual" && !manualIngredients) {
+            showError("Please enter the ingredient list.");
+            return;
+        }
+
+        if (ingredientMethod === "skip" && product?.ingredients) {
+            if (!window.confirm(
+                "Remove the existing ingredient information?"
+            )) return;
+        }
+
         if ((!sameIdentity || refresh) && (!brand || !name || !category)) {
             showError("Please complete all required fields.");
             return;
@@ -521,7 +713,50 @@ export function ProductForm({
         try {
             let data;
 
-            if (
+
+            if (ingredientMethod === "manual") {
+
+                const analysis = IngredientService.analyze(
+                    manualIngredients
+                );
+
+                data = {
+                    brand,
+                    name,
+                    category,
+                    photo: pendingPhoto,
+                    barcode: sameIdentity
+                        ? product?.barcode || null
+                        : null,
+                    ingredients: manualIngredients,
+                    keyIngredients: analysis.keyIngredients || [],
+                    ingredientGroups: analysis.groups || [],
+                    ingredientSource: "Manually entered",
+                    ingredientSourceUrl: null,
+                    identificationStatus: "ingredients_found",
+                    identifiedAt: null
+                };
+
+            } else if (ingredientMethod === "skip") {
+
+                data = {
+                    brand,
+                    name,
+                    category,
+                    photo: pendingPhoto,
+                    barcode: sameIdentity
+                        ? product?.barcode || null
+                        : null,
+                    ingredients: "",
+                    keyIngredients: [],
+                    ingredientGroups: [],
+                    ingredientSource: null,
+                    ingredientSourceUrl: null,
+                    identificationStatus: "ingredients_missing",
+                    identifiedAt: null
+                };
+
+            } else if (
                 sameIdentity && !refresh
             ) {
                 data = {
@@ -557,7 +792,7 @@ export function ProductForm({
                 }
 
                 if (
-                    product?.identificationStatus === "ingredients_found" &&
+                    Boolean(product?.ingredients) &&
                     identifiedProduct.identificationStatus !== "ingredients_found"
                 ) {
                     showError(
