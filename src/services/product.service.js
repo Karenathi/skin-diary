@@ -14,28 +14,29 @@ function validateProduct(product) {
 
     if (!product.name?.trim()) {
 
-        throw new Error("Please enter a product name.");
+        throw new Error(
+            "Product name is required."
+        );
 
     }
 
-    if (!product.brand?.trim()) {
-
-        throw new Error("Please enter a brand name.");
-
-    }
 
     const validCategory = PRODUCT_CATEGORIES.some(
+
         category => category.id === product.category
+
     );
+
 
     if (!validCategory) {
 
-        throw new Error("Please select a product category.");
+        throw new Error(
+            "Please select a valid product category."
+        );
 
     }
 
 }
-
 
 export const ProductService = {
 

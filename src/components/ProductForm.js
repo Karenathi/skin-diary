@@ -1,34 +1,10 @@
-import { createProduct } from "../models/Product.js";
-
-import { ImageService } from "../services/image.service.js";
+import {
+    ImageService
+} from "../services/image.service.js";
 
 import {
-    PRODUCT_CATEGORIES,
-    PRODUCT_ROUTINES,
-    PRODUCT_STATUSES,
-    PRODUCT_FREQUENCIES,
-    PRODUCT_PAO
-} from "../data/products.data.js";
-
-
-function createOptions(items, placeholder = "") {
-
-    return `
-
-        ${placeholder
-            ? `<option value="">${placeholder}</option>`
-            : ""
-        }
-
-        ${items.map(item => `
-            <option value="${item.id}">
-                ${item.label}
-            </option>
-        `).join("")}
-
-    `;
-
-}
+    ProductIdentificationService
+} from "../services/product-identification.service.js";
 
 
 export function ProductForm({
@@ -41,16 +17,7 @@ export function ProductForm({
 
 }) {
 
-    const initialProduct = {
-
-        ...createProduct(),
-
-        ...(product || {})
-
-    };
-
-
-    let pendingPhoto = initialProduct.photo;
+    let pendingPhoto = product?.photo || null;
 
     let processingPhoto = false;
 
@@ -59,12 +26,10 @@ export function ProductForm({
 
     const form = document.createElement("form");
 
-    form.className = "product-form";
+    form.className = "product-form smart-product-form";
 
 
     form.innerHTML = `
-
-        <!-- Product photo -->
 
         <div class="product-photo-section">
 
@@ -103,228 +68,85 @@ export function ProductForm({
 
             <input
                 type="file"
+                name="camera"
                 accept="image/*"
                 capture="environment"
-                name="camera"
                 hidden
             >
 
             <input
                 type="file"
-                accept="image/*"
                 name="gallery"
+                accept="image/*"
                 hidden
             >
 
         </div>
 
 
-        <!-- Basic information -->
+        <label class="product-field">
 
-        <section class="product-form-section">
+            <span>Product name</span>
 
-            <h3>Basic information</h3>
+            <input
+                type="text"
+                name="name"
+                placeholder="e.g. CeraVe Foaming Cleanser"
+                minlength="3"
+                maxlength="150"
+                required
+            >
 
-            <label class="product-field">
+            <small>
+                Include the brand and full product name.
+            </small>
 
-                <span>Product name *</span>
+        </label>
 
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="e.g. Niacinamide 10%"
-                    maxlength="100"
-                    required
-                >
 
-            </label>
+        <div class="smart-product-info">
 
-            <label class="product-field">
+            <div class="smart-product-info-icon">
 
-                <span>Brand *</span>
+                <i data-lucide="sparkles"></i>
 
-                <input
-                    type="text"
-                    name="brand"
-                    placeholder="e.g. The Ordinary"
-                    maxlength="80"
-                    required
-                >
+            </div>
 
-            </label>
+            <div>
 
-            <label class="product-field">
+                <h3>Leave the research to us!</h3>
 
-                <span>Category *</span>
+                <p>
+                    We'll automatically look up your
+                    product and its ingredients online.
+                </p>
 
-                <select name="category" required>
+            </div>
 
-                    ${createOptions(
-                        PRODUCT_CATEGORIES,
-                        "Select a category"
-                    )}
+        </div>
 
-                </select>
 
-            </label>
+        <div
+            class="smart-product-loading"
+            role="status"
+            hidden
+        >
 
-        </section>
+            <div class="smart-product-spinner"></div>
 
+            <div>
 
-        <!-- Ingredients -->
+                <h3 class="smart-loading-title">
+                    Searching online...
+                </h3>
 
-        <section class="product-form-section">
+                <p class="smart-loading-description">
+                    Finding your product information.
+                </p>
 
-            <h3>Ingredients</h3>
+            </div>
 
-            <label class="product-field">
-
-                <span>Key ingredients</span>
-
-                <textarea
-                    name="keyIngredients"
-                    rows="3"
-                    maxlength="500"
-                    placeholder="Niacinamide, Zinc PCA..."
-                ></textarea>
-
-                <small>
-                    Separate each ingredient with a comma.
-                </small>
-
-            </label>
-
-            <label class="product-field">
-
-                <span>Full ingredient list (INCI)</span>
-
-                <textarea
-                    name="ingredients"
-                    rows="5"
-                    maxlength="10000"
-                    placeholder="Paste the full ingredient list here..."
-                ></textarea>
-
-            </label>
-
-        </section>
-
-
-        <!-- Routine -->
-
-        <section class="product-form-section">
-
-            <h3>Routine & usage</h3>
-
-            <label class="product-field">
-
-                <span>When do you use it?</span>
-
-                <select name="routine">
-
-                    ${createOptions(PRODUCT_ROUTINES)}
-
-                </select>
-
-            </label>
-
-            <label class="product-field">
-
-                <span>Frequency</span>
-
-                <select name="frequency">
-
-                    ${createOptions(PRODUCT_FREQUENCIES)}
-
-                </select>
-
-            </label>
-
-            <label class="product-field">
-
-                <span>Product status</span>
-
-                <select name="status">
-
-                    ${createOptions(PRODUCT_STATUSES)}
-
-                </select>
-
-            </label>
-
-        </section>
-
-
-        <!-- Shelf life -->
-
-        <section class="product-form-section">
-
-            <h3>Shelf life</h3>
-
-            <label class="product-field">
-
-                <span>Opening date</span>
-
-                <input
-                    type="date"
-                    name="openingDate"
-                >
-
-            </label>
-
-            <label class="product-field">
-
-                <span>Expiration date</span>
-
-                <input
-                    type="date"
-                    name="expirationDate"
-                >
-
-            </label>
-
-            <label class="product-field">
-
-                <span>Period after opening (PAO)</span>
-
-                <select name="pao">
-
-                    ${createOptions(
-                        PRODUCT_PAO,
-                        "Not specified"
-                    )}
-
-                </select>
-
-                <small>
-                    Check the open jar symbol on the packaging.
-                </small>
-
-            </label>
-
-        </section>
-
-
-        <!-- Personal notes -->
-
-        <section class="product-form-section">
-
-            <h3>Personal notes</h3>
-
-            <label class="product-field">
-
-                <span>How does your skin feel about it?</span>
-
-                <textarea
-                    name="notes"
-                    rows="4"
-                    maxlength="3000"
-                    placeholder="Texture, reactions, results..."
-                ></textarea>
-
-            </label>
-
-        </section>
+        </div>
 
 
         <p
@@ -332,8 +154,6 @@ export function ProductForm({
             role="alert"
         ></p>
 
-
-        <!-- Actions -->
 
         <div class="product-form-actions">
 
@@ -357,11 +177,11 @@ export function ProductForm({
     `;
 
 
-    // Form elements
-
     const preview = form.querySelector(
         ".product-photo-preview"
     );
+
+    const nameInput = form.elements.name;
 
     const cameraInput = form.elements.camera;
 
@@ -371,8 +191,24 @@ export function ProductForm({
         ".product-form-error"
     );
 
+    const loadingElement = form.querySelector(
+        ".smart-product-loading"
+    );
+
+    const loadingTitle = form.querySelector(
+        ".smart-loading-title"
+    );
+
+    const loadingDescription = form.querySelector(
+        ".smart-loading-description"
+    );
+
     const saveButton = form.querySelector(
         '[type="submit"]'
+    );
+
+    const cancelButton = form.querySelector(
+        '[data-action="cancel"]'
     );
 
     const removePhotoButton = form.querySelector(
@@ -383,53 +219,16 @@ export function ProductForm({
         ".product-photo-button"
     );
 
-    const cancelButton = form.querySelector(
-        '[data-action="cancel"]'
-    );
+
+    nameInput.value = product
+
+        ? `${product.brand || ""} ${product.name}`.trim()
+
+        : "";
 
 
-    // Populate existing product values
+    const originalName = nameInput.value;
 
-    const fields = [
-
-        "name",
-
-        "brand",
-
-        "category",
-
-        "ingredients",
-
-        "routine",
-
-        "frequency",
-
-        "status",
-
-        "openingDate",
-
-        "expirationDate",
-
-        "pao",
-
-        "notes"
-
-    ];
-
-
-    fields.forEach(field => {
-
-        form.elements[field].value =
-            initialProduct[field] ?? "";
-
-    });
-
-
-    form.elements.keyIngredients.value =
-        (initialProduct.keyIngredients || []).join(", ");
-
-
-    // Photo preview
 
     function renderPhoto() {
 
@@ -441,16 +240,18 @@ export function ProductForm({
 
             image.src = pendingPhoto;
 
-            image.alt = "Product photo preview";
+            image.alt = "Product photo";
 
             preview.appendChild(image);
 
         } else {
 
             preview.innerHTML = `
-                <i data-lucide="package-plus"></i>
+
+                <i data-lucide="camera"></i>
+
                 <span>Add a product photo</span>
-                <small>Optional</small>
+
             `;
 
         }
@@ -462,15 +263,15 @@ export function ProductForm({
     }
 
 
-    // Loading state
-
     function updateLoadingState() {
 
         const busy = processingPhoto || saving;
 
         saveButton.disabled = busy;
 
-        cancelButton.disabled = saving;
+        cancelButton.disabled = busy;
+
+        nameInput.disabled = busy;
 
         removePhotoButton.disabled = busy;
 
@@ -480,13 +281,16 @@ export function ProductForm({
 
         });
 
+        loadingElement.hidden = !saving;
+
+
         saveButton.textContent = processingPhoto
 
             ? "Processing photo..."
 
             : saving
 
-                ? "Saving..."
+                ? "Please wait..."
 
                 : product
 
@@ -497,23 +301,23 @@ export function ProductForm({
     }
 
 
-    // Process selected photo
-
     async function handlePhoto(input) {
 
         const file = input.files?.[0];
 
-        if (!file || processingPhoto || saving) {
+        if (!file || saving || processingPhoto) {
 
             return;
 
         }
+
 
         processingPhoto = true;
 
         errorElement.textContent = "";
 
         updateLoadingState();
+
 
         try {
 
@@ -532,7 +336,7 @@ export function ProductForm({
         } catch (error) {
 
             errorElement.textContent =
-                error.message || "Unable to process photo.";
+                "Unable to process this photo.";
 
         } finally {
 
@@ -546,8 +350,6 @@ export function ProductForm({
 
     }
 
-
-    // Photo actions
 
     form.querySelector(
         '[data-action="camera"]'
@@ -593,86 +395,37 @@ export function ProductForm({
     cancelButton.addEventListener("click", onCancel);
 
 
-    // Save product
-
     form.addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        if (processingPhoto || saving) {
+
+        if (saving || processingPhoto) {
 
             return;
 
         }
 
+
+        const name = nameInput.value.trim();
+
         errorElement.textContent = "";
 
 
-        const data = {
-
-            name: form.elements.name.value.trim(),
-
-            brand: form.elements.brand.value.trim(),
-
-            category: form.elements.category.value,
-
-            photo: pendingPhoto,
-
-            keyIngredients: [
-
-                ...new Set(
-
-                    form.elements.keyIngredients.value
-
-                        .split(",")
-
-                        .map(value => value.trim())
-
-                        .filter(Boolean)
-
-                )
-
-            ],
-
-            ingredients:
-                form.elements.ingredients.value.trim(),
-
-            routine:
-                form.elements.routine.value,
-
-            frequency:
-                form.elements.frequency.value,
-
-            status:
-                form.elements.status.value,
-
-            openingDate:
-                form.elements.openingDate.value || null,
-
-            expirationDate:
-                form.elements.expirationDate.value || null,
-
-            pao:
-                Number(form.elements.pao.value) || null,
-
-            notes:
-                form.elements.notes.value.trim()
-
-        };
-
-
-        if (
-
-            data.openingDate &&
-
-            data.expirationDate &&
-
-            data.expirationDate < data.openingDate
-
-        ) {
+        if (name.length < 3) {
 
             errorElement.textContent =
-                "Expiration date cannot be before opening date.";
+                "Please enter the full product name.";
+
+            return;
+
+        }
+
+
+        if (!pendingPhoto) {
+
+            errorElement.textContent =
+                "Please add a photo of your product.";
 
             return;
 
@@ -683,14 +436,93 @@ export function ProductForm({
 
         updateLoadingState();
 
+
         try {
 
+            let data;
+
+
+            if (product && name === originalName) {
+
+                data = {
+
+                    photo: pendingPhoto
+
+                };
+
+            } else {
+
+                loadingTitle.textContent =
+                    "Searching online...";
+
+                loadingDescription.textContent =
+                    "Finding your product and its ingredients.";
+
+
+                const identifiedProduct =
+
+                    await ProductIdentificationService.identify(
+                        name
+                    );
+
+
+                if (!form.isConnected) {
+
+                    return;
+
+                }
+
+
+                data = {
+
+                    ...identifiedProduct,
+
+                    photo: pendingPhoto
+
+                };
+
+
+                // Preserve previously retrieved ingredients
+                // if an updated search is unsuccessful.
+
+                if (
+
+                    product &&
+
+                    identifiedProduct.identificationStatus !==
+                        "ingredients_found"
+
+                ) {
+
+                    errorElement.textContent =
+                        "Unable to verify the new product name. "
+                        + "Your existing product has been preserved.";
+
+                    return;
+
+                }
+
+            }
+
+
+            loadingTitle.textContent =
+                "Saving your product...";
+
+            loadingDescription.textContent =
+                "Adding it to your skincare collection.";
+
+
             await onSave(data);
+
 
         } catch (error) {
 
             errorElement.textContent =
-                error.message || "Unable to save product.";
+
+                error.message ||
+
+                "Unable to save your product.";
+
 
         } finally {
 
@@ -704,7 +536,6 @@ export function ProductForm({
 
 
     renderPhoto();
-
 
     return form;
 
