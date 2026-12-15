@@ -800,65 +800,99 @@ export function Products() {
                 ).textContent = category.label;
 
 
-                const information = [
-
-                    ["Status", status?.label],
-
-                    ["Routine", routine?.label],
-
-                    ["Frequency", frequency?.label],
-
-                    [
-                        "Key ingredients",
-                        (product.keyIngredients || []).join(", ")
-                    ],
-
-                    ["Full ingredients", product.ingredients],
-
-                    ["Opening date", product.openingDate],
-
-                    ["Expiration date", product.expirationDate],
-
-                    [
-                        "Period after opening",
-                        product.pao
-                            ? `${product.pao} months`
-                            : null
-                    ],
-
-                    ["Personal notes", product.notes]
-
-                ];
-
-
-                const infoContainer = details.querySelector(
-                    ".product-details-information"
-                );
-
-
-                information.forEach(([label, value]) => {
-
-                    const row = document.createElement("div");
-
-                    row.className = "product-details-row";
-
-
+                const infoContainer = details.querySelector(".product-details-information");
+                infoContainer.classList.add("product-details-modern");
+                function section(title, icon) {
+                    const node = document.createElement("section");
+                    node.className = "product-detail-section";
                     const heading = document.createElement("h4");
+                    heading.className = "product-detail-section-title";
+                    heading.innerHTML = `<i data-lucide="${icon}"></i>`;
+                    heading.append(document.createTextNode(title));
+                    node.append(heading);
+                    infoContainer.append(node);
+                    return node;
+                }
+                const usage = section("Routine & usage", "sun-moon");
+                const usageGrid = document.createElement("div");
+                usageGrid.className = "product-usage-grid";
+                for (const [label, value, icon, type] of [["Routine", routine?.label, "sun-moon", "routine"], ["Frequency", frequency?.label, "calendar-days", "frequency"]]) {
+                    const card = document.createElement("div");
+                    card.className = `product-usage-card ${type}`;
+                    card.innerHTML = `<i data-lucide="${icon}"></i><span></span><strong></strong>`;
+                    card.querySelector("span").textContent = label;
+                    card.querySelector("strong").textContent = value || "Not specified";
+                    usageGrid.append(card);
+                }
+                usage.append(usageGrid);
+                const keys = section("Key ingredients", "flask-conical");
+                const chips = document.createElement("div");
+                chips.className = "product-key-ingredients";
+                for (const ingredient of product.keyIngredients || []) {
+                    const chip = document.createElement("span");
+                    chip.className = "product-ingredient-chip";
+                    chip.textContent = ingredient;
+                    chips.append(chip);
+                }
+                if (!chips.children.length) chips.textContent = "Not available";
+                keys.append(chips);
+                const full = section("Ingredients from source", "list");
+                const list = document.createElement("ol");
+                list.className = "product-inci-list";
+                const rawIngredients = String(product.ingredients || "");
 
-                    heading.textContent = label;
+                let cleanIngredients;
 
+                if (rawIngredients.includes("\\")) {
+                    cleanIngredients = Array.from(
+                        rawIngredients.matchAll(
+                            /\b\d+\s*(?:\\\s*){2,}([^\\]+?)\s*(?=\\)/g
+                        ),
+                        match => match[1].trim()
+                    ).filter(name =>
+                        name &&
+                        !/rating|comedogenic|irritancy/i.test(name)
+                    );
+                } else {
+                    cleanIngredients = rawIngredients
+                        .split(/[,;](?![^()]*\))(?!\d)/)
+                        .map(name => name.trim())
+                        .filter(Boolean);
+                }
 
-                    const text = document.createElement("p");
-
+                for (const ingredient of cleanIngredients) {
+                    const item = document.createElement("li");
+                    item.textContent = ingredient;
+                    list.append(item);
+                }
+                if (list.children.length) full.append(list);
+                else full.append(document.createTextNode("Not available"));
+                const source = document.createElement("p");
+                source.className = "product-ingredient-source";
+                source.textContent = "Online ingredient lists may differ from your packaging.";
+                try {
+                    const url = new URL(product.ingredientSourceUrl);
+                    if (["https:", "http:"].includes(url.protocol)) {
+                        const link = document.createElement("a");
+                        link.href = url.href;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.textContent = product.ingredientSource || url.hostname;
+                        source.append(document.createTextNode(" Source: "), link);
+                    }
+                } catch {}
+                full.append(source);
+                const personal = section("Product information", "calendar-days");
+                for (const [label, value] of [["Status", status?.label], ["Opening date", product.openingDate], ["Expiration date", product.expirationDate], ["Period after opening", product.pao ? `${product.pao} months` : null], ["Personal notes", product.notes]]) {
+                    const row = document.createElement("div");
+                    row.className = "product-information-row";
+                    const name = document.createElement("span");
+                    name.textContent = label;
+                    const text = document.createElement("strong");
                     text.textContent = value || "Not specified";
-
-
-                    row.append(heading, text);
-
-                    infoContainer.appendChild(row);
-
-                });
-
+                    row.append(name, text);
+                    personal.append(row);
+                }
 
                 details.querySelector(
                     '[data-action="edit"]'
