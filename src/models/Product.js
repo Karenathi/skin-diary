@@ -8,13 +8,34 @@ export function createProduct() {
 
         brand: "",
 
-        category: "",
+        category: "other",
 
         photo: null,
+
+        barcode: null,
+
+
+        // Ingredients
 
         keyIngredients: [],
 
         ingredients: "",
+
+        ingredientGroups: [],
+
+
+        // Automatic identification
+
+        ingredientSource: null,
+
+        ingredientSourceUrl: null,
+
+        identificationStatus: "pending",
+
+        identifiedAt: null,
+
+
+        // Routine
 
         routine: "both",
 
@@ -22,13 +43,22 @@ export function createProduct() {
 
         status: "unopened",
 
+
+        // Shelf life
+
         openingDate: null,
 
         expirationDate: null,
 
         pao: null,
 
+
+        // Personal information
+
         notes: "",
+
+
+        // Timestamps
 
         createdAt: null,
 
