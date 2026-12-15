@@ -3,7 +3,10 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 dotenv.config({
-    path: new URL("../.dev.vars", import.meta.url).pathname
+    path: new URL(
+        "../.dev.vars",
+        import.meta.url
+    ).pathname
 });
 
 const app = express();
@@ -18,11 +21,6 @@ const ALLOWED_ORIGINS = [
     "http://127.0.0.1:5500"
 ];
 
-
-// ========================================
-// MIDDLEWARE
-// ========================================
-
 app.use(cors({
     origin: ALLOWED_ORIGINS,
     methods: ["GET", "POST"],
@@ -34,39 +32,20 @@ app.use(express.json({
 }));
 
 app.use((req, res, next) => {
-
     res.setHeader("Cache-Control", "no-store");
-
     next();
-
 });
-
-
-// ========================================
-// HEALTH CHECK
-// ========================================
 
 app.get("/api/health", (req, res) => {
-
     res.json({
-
         success: true,
-
         application: "SkinDiary API",
-
         status: "online",
-
-        firecrawlConfigured:
-            Boolean(process.env.FIRECRAWL_API_KEY)
-
+        firecrawlConfigured: Boolean(
+            process.env.FIRECRAWL_API_KEY
+        )
     });
-
 });
-
-
-// ========================================
-// PRODUCT WEB SEARCH
-// ========================================
 
 app.post("/api/products/search", async (req, res) => {
 
@@ -79,116 +58,88 @@ app.post("/api/products/search", async (req, res) => {
         productName.length < 3 ||
         productName.length > 150
     ) {
-
         return res.status(400).json({
-
             success: false,
-
             error: "Invalid product name."
-
         });
-
     }
 
     if (!process.env.FIRECRAWL_API_KEY) {
-
         return res.status(500).json({
-
             success: false,
-
             error: "Firecrawl API key not configured."
-
         });
-
     }
 
-    try {
+    const cleanName = productName
+        .replace(/:/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
-        console.log(
-            "Searching product:",
-            productName
-        );
+    const searchQuery = `${cleanName} ingredients INCI`;
+
+    try {
+        console.log("");
+        console.log("-----------------------------");
+        console.log("Searching product:", productName);
+        console.log("Search query:", searchQuery);
 
         const response = await fetch(
-
             FIRECRAWL_URL,
-
             {
-
                 method: "POST",
 
                 headers: {
-
                     Authorization:
                         `Bearer ${process.env.FIRECRAWL_API_KEY}`,
 
-                    "Content-Type":
-                        "application/json"
-
+                    "Content-Type": "application/json"
                 },
 
                 body: JSON.stringify({
+                    query: searchQuery,
 
-                    query: `"${productName.replace(/:/g, "")}" ingredients`,
-                    limit: 3,
+                    limit: 5,
 
                     sources: [
                         { type: "web" }
                     ],
 
                     scrapeOptions: {
-
                         formats: ["markdown"],
-
                         onlyMainContent: true
-
                     }
-
                 }),
 
                 signal: AbortSignal.timeout(45000)
-
             }
-
         );
 
         if (!response.ok) {
-
             console.error(
                 "Firecrawl error:",
                 response.status
             );
 
             return res.status(502).json({
-
                 success: false,
-
                 error: "Web search unavailable.",
-
                 upstreamStatus: response.status
-
             });
-
         }
 
         const result = await response.json();
 
         if (result.success === false) {
-
             return res.status(502).json({
-
                 success: false,
-
                 error: "Web search failed."
-
             });
-
         }
 
         const pages = result.data?.web || [];
 
         const results = pages.map(page => ({
-
             title:
                 page.title ||
                 page.metadata?.title ||
@@ -204,53 +155,44 @@ app.post("/api/products/search", async (req, res) => {
 
             content:
                 page.markdown || ""
-
         }));
 
         console.log(
             `Found ${results.length} web results.`
         );
 
+        results.forEach((page, index) => {
+            console.log(`${index + 1}. ${page.title}`);
+            console.log(`   ${page.url}`);
+            console.log(
+                `   Content: ${page.content.length} characters`
+            );
+        });
+
+        console.log("-----------------------------");
+
         return res.json({
-
             success: true,
-
             productName,
-
             results
-
         });
 
     } catch (error) {
-
         console.error(
             "Product search failed:",
             error.name
         );
 
         return res.status(502).json({
-
             success: false,
-
             error: "Unable to complete web search."
-
         });
-
     }
-
 });
 
-
-// ========================================
-// START SERVER
-// ========================================
-
 app.listen(PORT, "127.0.0.1", () => {
-
     console.log("");
-
     console.log("SkinDiary API");
-
     console.log("-----------------------------");
 
     console.log(
@@ -258,15 +200,11 @@ app.listen(PORT, "127.0.0.1", () => {
     );
 
     console.log(
-
         "Firecrawl API:",
-
         process.env.FIRECRAWL_API_KEY
             ? "Configured"
             : "Missing API key"
-
     );
 
     console.log("-----------------------------");
-
 });
