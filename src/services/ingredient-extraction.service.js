@@ -1,13 +1,10 @@
 const INGREDIENT_MARKERS = [
     "full ingredients list",
     "full ingredient list",
-    "ingredients overview",
-    "ingredient overview",
     "ingredients list",
     "ingredient list",
     "full ingredients",
     "all ingredients",
-    "other ingredients",
     "ingredients",
     "inci",
     "composition",

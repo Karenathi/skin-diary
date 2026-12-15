@@ -268,7 +268,7 @@ export const ProductIdentificationService = {
 
             const score =
                 matchingWords * 10 +
-                (candidate.ingredients ? 5 : 0) +
+                (candidate.ingredients ? 8 : 0) +
                 (candidate.image ? 1 : 0);
 
             return {

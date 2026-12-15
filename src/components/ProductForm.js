@@ -1,6 +1,6 @@
 import { ImageService } from "../services/image.service.js";
 import { ProductIdentificationService } from "../services/product-identification.service.js";
-import { PRODUCT_CATEGORIES } from "../data/products.data.js";
+import { PRODUCT_CATEGORIES, PRODUCT_ROUTINES, PRODUCT_STATUSES, PRODUCT_FREQUENCIES, PRODUCT_PAO } from "../data/products.data.js";
 
 export function ProductForm({
     product = null,
@@ -14,6 +14,10 @@ export function ProductForm({
     let pendingPhoto = product?.photo || null;
     let processingPhoto = false;
     let saving = false;
+
+    const options = items => items.map(item =>
+        `<option value="${item.id}">${item.label}</option>`
+    ).join("");
 
     form.innerHTML = `
         <div class="smart-photo-section">
@@ -97,6 +101,34 @@ export function ProductForm({
             </select>
         </div>
 
+        ${product ? `
+        <section class="personal-product-section">
+            <h3><i data-lucide="calendar-days"></i> Product information</h3>
+            <label class="product-field"><span>Product status</span>
+                <select name="status">${options(PRODUCT_STATUSES)}</select>
+            </label>
+            <label class="product-field"><span>Opening date</span>
+                <input type="date" name="openingDate">
+                <small>When did you first open this product?</small>
+            </label>
+            <label class="product-field"><span>Expiration date</span>
+                <input type="date" name="expirationDate">
+                <small>Check the date printed on the packaging.</small>
+            </label>
+            <label class="product-field"><span>Period after opening (PAO)</span>
+                <select name="pao"><option value="">Not specified</option>${options(PRODUCT_PAO)}</select>
+                <small>Look for the open jar symbol, e.g. 12M.</small>
+            </label>
+            <div class="product-use-by" hidden></div>
+        </section>
+        <section class="personal-product-section">
+            <h3><i data-lucide="sun-moon"></i> Routine &amp; usage</h3>
+            <label class="product-field"><span>Routine</span><select name="routine">${options(PRODUCT_ROUTINES)}</select></label>
+            <label class="product-field"><span>Frequency</span><select name="frequency">${options(PRODUCT_FREQUENCIES)}</select></label>
+            <label class="product-field"><span>Personal notes</span><textarea name="notes" rows="4" maxlength="2000" placeholder="How does your skin react to this product?"></textarea></label>
+        </section>
+        <label class="product-refresh"><input type="checkbox" name="refreshIngredients"> Search for ingredients again</label>
+        ` : ""}
         <div class="smart-product-info">
             <i data-lucide="sparkles"></i>
 
@@ -163,9 +195,48 @@ export function ProductForm({
         ".smart-product-loading"
     );
 
+    if (product) brandInput.required = false;
     brandInput.value = product?.brand || "";
     nameInput.value = product?.name || "";
     categoryInput.value = product?.category || "";
+
+    function personalData() {
+        if (!product) return {};
+        const fields = form.elements;
+        return {
+            status: fields.status.value,
+            openingDate: fields.openingDate.value || null,
+            expirationDate: fields.expirationDate.value || null,
+            pao: Number(fields.pao.value) || null,
+            routine: fields.routine.value,
+            frequency: fields.frequency.value,
+            notes: fields.notes.value.trim()
+        };
+    }
+
+    if (product) {
+        for (const [key, fallback] of Object.entries({
+            status: "unopened", openingDate: "", expirationDate: "",
+            pao: "", routine: "both", frequency: "daily", notes: ""
+        })) form.elements[key].value = product[key] ?? fallback;
+        const estimate = form.querySelector(".product-use-by");
+        function updateEstimate() {
+            const { openingDate, expirationDate, pao } = personalData();
+            let date = expirationDate ? new Date(expirationDate + "T12:00:00") : null;
+            if (openingDate && pao) {
+                const opened = new Date(openingDate + "T12:00:00");
+                const day = opened.getDate();
+                opened.setDate(1);
+                opened.setMonth(opened.getMonth() + pao);
+                opened.setDate(Math.min(day, new Date(opened.getFullYear(), opened.getMonth()+1, 0).getDate()));
+                if (!date || opened < date) date = opened;
+            }
+            estimate.hidden = !date;
+            estimate.textContent = date ? "Estimated use-by date: " + date.toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric"}) : "";
+        }
+        form.addEventListener("input", updateEstimate);
+        updateEstimate();
+    }
 
     function showError(message = "") {
         errorElement.textContent = message;
@@ -198,12 +269,12 @@ export function ProductForm({
         const busy = processingPhoto || saving;
 
         form.querySelectorAll(
-            "button, input, select"
+            "button, input, select, textarea"
         ).forEach(element => {
             element.disabled = busy;
         });
 
-        loadingElement.hidden = !saving;
+        loadingElement.hidden = !saving || Boolean(product && !form.elements.refreshIngredients?.checked && brandInput.value.trim() === (product.brand || "") && nameInput.value.trim() === product.name && categoryInput.value === product.category);
     }
 
     async function handlePhoto(file) {
@@ -432,12 +503,14 @@ export function ProductForm({
         const name = nameInput.value.trim();
         const category = categoryInput.value;
 
-        if (!brand || !name || !category) {
+        const sameIdentity = product && brand === (product.brand || "") && name === product.name && category === product.category;
+        const refresh = Boolean(form.elements.refreshIngredients?.checked);
+        if ((!sameIdentity || refresh) && (!brand || !name || !category)) {
             showError("Please complete all required fields.");
             return;
         }
 
-        if (!pendingPhoto) {
+        if (!product && !pendingPhoto) {
             showError("Please add a product photo.");
             return;
         }
@@ -446,16 +519,10 @@ export function ProductForm({
         updateLoadingState();
 
         try {
-            const sameIdentity = product &&
-                brand === product.brand &&
-                name === product.name &&
-                category === product.category;
-
             let data;
 
             if (
-                sameIdentity &&
-                product.identificationStatus === "ingredients_found"
+                sameIdentity && !refresh
             ) {
                 data = {
                     photo: pendingPhoto
@@ -505,7 +572,8 @@ export function ProductForm({
                 };
             }
 
-            await onSave(data);
+            if (!form.isConnected) return;
+            await onSave({ ...data, ...personalData() });
 
         } catch (error) {
             console.error(error);

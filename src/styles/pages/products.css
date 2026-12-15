@@ -1429,3 +1429,158 @@
         gap: 10px;
     }
 }
+
+/* Personal product management and detail layout */
+.personal-product-section, .product-detail-section {display:flex;flex-direction:column;gap:14px;min-width:0;}
+.personal-product-section {border-top:1px solid #EDE7EB;padding-top:20px;}
+.personal-product-section h3,.product-detail-section-title {display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:#292129;}
+.personal-product-section h3 svg,.product-detail-section-title svg {width:20px;height:20px;color:#DE3163;flex-shrink:0;}
+.product-use-by {padding:14px;background:#FCE8EF;border-radius:14px;font-size:13px;font-weight:700;color:#A92550;}
+.product-refresh {display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;}
+.product-refresh input {accent-color:#DE3163;width:18px;height:18px;}
+.product-details-modern {display:flex;flex-direction:column;gap:24px;}
+.product-usage-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.product-usage-card {display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:18px;}
+.product-usage-card.routine {background:#FFF0E7;color:#94632D;}
+.product-usage-card.frequency {background:#F4EFFA;color:#79599F;}
+.product-usage-card span {font-size:12px;color:#777078;}
+.product-usage-card strong {font-size:15px;font-weight:800;color:#292129;}
+.product-key-ingredients {display:flex;flex-wrap:wrap;gap:8px;font-size:13px;}
+.product-ingredient-chip {background:#FCE8EF;color:#A92550;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:700;}
+.product-inci-list {list-style:decimal;margin:0;padding:6px 16px 6px 36px;background:#FAF8FA;border:1px solid #EDE7EB;border-radius:16px;}
+.product-inci-list li {padding:10px 0;font-size:13px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;}
+.product-inci-list li+li {border-top:1px solid #EDE7EB;}
+.product-inci-list li::marker {color:#777078;font-size:11px;font-weight:500;}
+.product-ingredient-source {font-size:11px;line-height:1.6;color:#777078;overflow-wrap:anywhere;}
+.product-ingredient-source a {color:#A92550;text-decoration:underline;}
+.product-information-row {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid #EDE7EB;font-size:13px;}
+.product-information-row span {color:#777078;flex:1;}
+.product-information-row strong {flex:1;text-align:right;overflow-wrap:anywhere;white-space:pre-wrap;font-weight:700;}
+.product-details-brand {color:#DE3163;}
+
+/* =========================================
+   INGREDIENTS — MODERN DESIGN
+========================================= */
+
+/* Key ingredients */
+
+.product-key-ingredients {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-ingredient-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #FCE8EF;
+    border: 1px solid #F5D1DF;
+    border-radius: 12px;
+    color: #DE3163;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.product-ingredient-chip::before {
+    content: "✦";
+    font-size: 16px;
+    color: #DE3163;
+}
+
+
+/* Ingredient list */
+
+.product-inci-list {
+    counter-reset: ingredient;
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 6px 16px;
+    background: #FFFFFF;
+    border: 1px solid #EDE7EB;
+    border-radius: 20px;
+}
+
+
+/* Individual ingredient */
+
+.product-inci-list li {
+    counter-increment: ingredient;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 14px 0;
+    color: #292129;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.product-inci-list li + li {
+    border-top: 1px solid #F1E8ED;
+}
+
+
+/* Ingredient number */
+
+.product-inci-list li::before {
+    content: counter(ingredient, decimal-leading-zero);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: #FCE8EF;
+    border-radius: 50%;
+    color: #DE3163;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+
+/* Ingredient source */
+
+.product-ingredient-source {
+    padding: 14px;
+    background: #FFF5F8;
+    border-radius: 12px;
+    color: #777078;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.product-ingredient-source a {
+    color: #DE3163;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* Small screens */
+
+@media (max-width: 360px) {
+
+    .product-inci-list {
+        padding: 6px 12px;
+    }
+
+    .product-inci-list li {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .product-ingredient-chip {
+        padding: 10px 12px;
+    }
+}
