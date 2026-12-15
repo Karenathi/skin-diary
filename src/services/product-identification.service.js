@@ -214,7 +214,7 @@ export const ProductIdentificationService = {
                     );
 
             return brandMatches &&
-                matchesCategory(text, identity.category);
+                true;
         });
 
         console.log(
