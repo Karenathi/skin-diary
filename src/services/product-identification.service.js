@@ -1,7 +1,6 @@
 
 import { ProductLookupService } from "./product-lookup.service.js";
 import { IngredientService } from "./ingredient.service.js";
-import { OCRService } from "./ocr.service.js";
 import { WebSearchService } from "./web-search.service.js";
 import { IngredientExtractionService } from "./ingredient-extraction.service.js";
 
@@ -195,57 +194,9 @@ function getIdentityTokens(value) {
 export const ProductIdentificationService = {
 
 
-    async buildSearchQuery(name, photo) {
-
-        if (!photo) {
-            return name;
-        }
-
-        try {
-
-            const result = await OCRService.recognize(
-                photo
-            );
-            
-            console.log("OCR result:", result);
-
-            if (!result.success || result.confidence < 65) {
-                return name;
-            }
-
-            const text = OCRService.cleanText(
-                result.text
-            );
-
-            const nameTokens = getTokens(name);
-            const photoTokens = getTokens(text);
-
-            const sharedTokens = nameTokens.filter(
-                token => photoTokens.includes(token)
-            );
-
-            if (!sharedTokens.length) {
-                return name;
-            }
-
-            const extraTokens = photoTokens.filter(
-                token => !nameTokens.includes(token)
-            );
-
-            return `${name} ${extraTokens.slice(0, 8).join(" ")}`
-                .trim()
-                .slice(0, 150);
-
-        } catch (error) {
-
-            console.warn("OCR unavailable:", error);
-
-            return name;
-
-        }
-
+    async buildSearchQuery(name) {
+        return name;
     },
-
 
     async searchOpenBeautyFacts(query) {
 
