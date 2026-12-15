@@ -18,7 +18,7 @@ const FIRECRAWL_URL =
 
 const ALLOWED_ORIGINS = [
     "http://localhost:5500",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500", "http://172.20.10.4:5500"
 ];
 
 app.use(cors({
@@ -190,7 +190,7 @@ app.post("/api/products/search", async (req, res) => {
     }
 });
 
-app.listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("");
     console.log("SkinDiary API");
     console.log("-----------------------------");
