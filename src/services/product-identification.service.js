@@ -1,10 +1,8 @@
-import {
-    ProductLookupService
-} from "./product-lookup.service.js";
 
-import {
-    IngredientService
-} from "./ingredient.service.js";
+import { ProductLookupService } from "./product-lookup.service.js";
+import { IngredientService } from "./ingredient.service.js";
+import { WebSearchService } from "./web-search.service.js";
+import { IngredientExtractionService } from "./ingredient-extraction.service.js";
 
 
 function normalize(value) {
@@ -13,6 +11,7 @@ function normalize(value) {
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
+        .replace(/:/g, "")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
 
@@ -35,13 +34,11 @@ function calculateMatch(query, product) {
     const queryTokens = getTokens(query);
 
     const productTokens = getTokens(
-        `${product.brand} ${product.name}`
+        `${product.brand || ""} ${product.name || ""}`
     );
 
     if (!queryTokens.length || !productTokens.length) {
-
         return 0;
-
     }
 
     const matched = queryTokens.filter(
@@ -49,7 +46,6 @@ function calculateMatch(query, product) {
     ).length;
 
     const coverage = matched / queryTokens.length;
-
     const precision = matched / productTokens.length;
 
     return (coverage * 0.7) + (precision * 0.3);
@@ -60,76 +56,40 @@ function calculateMatch(query, product) {
 function detectCategory(product) {
 
     const text = normalize(
-        `${product.name} ${product.categories}`
+        `${product.name || ""} ${product.categories || ""}`
     );
 
     const rules = [
 
-        {
-            id: "sunscreen",
-            pattern: /\b(spf|sunscreen|sun cream|suncare)\b/
-        },
+        ["sunscreen", /\b(spf|sunscreen|sun cream|suncare)\b/],
 
-        {
-            id: "eye_care",
-            pattern: /\b(eye cream|eye serum)\b/
-        },
+        ["eye_care", /\b(eye cream|eye serum)\b/],
 
-        {
-            id: "lip_care",
-            pattern: /\b(lip balm|lip care)\b/
-        },
+        ["lip_care", /\b(lip balm|lip care)\b/],
 
-        {
-            id: "oil_cleanser",
-            pattern: /\b(cleansing oil|cleansing balm)\b/
-        },
+        ["oil_cleanser", /\b(cleansing oil|cleansing balm)\b/],
 
-        {
-            id: "cleanser",
-            pattern: /\b(cleanser|cleansing gel|face wash|cleansing foam)\b/
-        },
+        ["cleanser", /\b(cleanser|cleansing gel|face wash|cleansing foam)\b/],
 
-        {
-            id: "toner",
-            pattern: /\b(toner)\b/
-        },
+        ["exfoliant", /\b(exfoliant|peeling|exfoliating toner)\b/],
 
-        {
-            id: "essence",
-            pattern: /\b(essence)\b/
-        },
+        ["toner", /\btoner\b/],
 
-        {
-            id: "exfoliant",
-            pattern: /\b(exfoliant|peeling|exfoliating toner)\b/
-        },
+        ["essence", /\bessence\b/],
 
-        {
-            id: "serum",
-            pattern: /\b(serum|ampoule)\b/
-        },
+        ["serum", /\b(serum|ampoule)\b/],
 
-        {
-            id: "moisturizer",
-            pattern: /\b(moisturizer|moisturiser|moisturizing|moisturising|cream|lotion)\b/
-        },
+        ["moisturizer", /\b(moisturizer|moisturiser|moisturizing|moisturising|cream|lotion)\b/],
 
-        {
-            id: "mask",
-            pattern: /\b(mask)\b/
-        },
+        ["mask", /\bmask\b/],
 
-        {
-            id: "treatment",
-            pattern: /\b(treatment|spot treatment)\b/
-        }
+        ["treatment", /\b(treatment|spot treatment)\b/]
 
     ];
 
     return rules.find(
-        rule => rule.pattern.test(text)
-    )?.id || "other";
+        ([id, pattern]) => pattern.test(text)
+    )?.[0] || "other";
 
 }
 
@@ -142,7 +102,7 @@ function createUnverifiedResult(name, status) {
 
         brand: "",
 
-        category: "other",
+        category: detectCategory({ name }),
 
         barcode: null,
 
@@ -165,11 +125,184 @@ function createUnverifiedResult(name, status) {
 }
 
 
+function createVerifiedResult(product, fallbackName) {
+
+    const ingredients = String(
+        product.ingredients || ""
+    ).trim();
+
+    const analysis = IngredientService.analyze(
+        ingredients
+    );
+
+    return {
+
+        name: product.name || fallbackName,
+
+        brand: product.brand || "",
+
+        category: detectCategory(product),
+
+        barcode: product.barcode || null,
+
+        ingredients,
+
+        keyIngredients: analysis.keyIngredients,
+
+        ingredientGroups: analysis.groups,
+
+        ingredientSource: product.source || null,
+
+        ingredientSourceUrl: product.sourceUrl || null,
+
+        identificationStatus: ingredients
+            ? "ingredients_found"
+            : "ingredients_missing",
+
+        identifiedAt: new Date().toISOString()
+
+    };
+
+}
+
+
+function getIdentityTokens(value) {
+
+    const genericWords = new Set([
+
+        "cleanser", "cleansing", "foam",
+        "gel", "cream", "serum", "toner",
+        "face", "wash", "skin", "skincare",
+        "ingredients", "ingredient", "inci",
+        "explained", "product", "ml", "g",
+        "the", "for", "and", "with",
+        "full", "list", "review"
+
+    ]);
+
+    return getTokens(value).filter(token =>
+
+        token.length >= 2 &&
+        !genericWords.has(token) &&
+        !/^\d+$/.test(token)
+
+    );
+
+}
+
+
 export const ProductIdentificationService = {
 
-    async identify(productName) {
 
-        const name = productName.trim();
+    async buildSearchQuery(name) {
+        return name;
+    },
+
+    async searchOpenBeautyFacts(query) {
+
+        const results = await ProductLookupService.search(
+            query
+        );
+
+        if (!results.length) {
+            return null;
+        }
+
+        const ranked = results
+
+            .map(product => ({
+
+                product,
+
+                score: calculateMatch(query, product)
+
+            }))
+
+            .sort((a, b) => b.score - a.score);
+
+        const best = ranked[0];
+        const second = ranked[1];
+
+        if (best.score < 0.85) {
+            return null;
+        }
+
+        const ambiguous = second &&
+
+            best.score - second.score < 0.08 &&
+
+            normalize(best.product.ingredients) !==
+            normalize(second.product.ingredients);
+
+        if (ambiguous) {
+            return null;
+        }
+
+        if (!String(best.product.ingredients || "").trim()) {
+            return null;
+        }
+
+        return best.product;
+
+    },
+
+
+    async searchWeb(query) {
+
+        const results = await WebSearchService.search(
+            query
+        );
+
+        const identityTokens = getIdentityTokens(query);
+
+        // A brand alone is not enough to identify a product.
+        if (identityTokens.length < 2) {
+            return null;
+        }
+
+        const relevantPages = results.filter(page => {
+
+            const titleTokens = getTokens(page.title);
+
+            return identityTokens.every(
+                token => titleTokens.includes(token)
+            );
+
+        });
+
+        const candidates =
+            IngredientExtractionService.extractFromResults(
+                relevantPages
+            );
+
+        if (!candidates.length) {
+            return null;
+        }
+
+        const first = candidates[0];
+
+        const conflicting = candidates.some(candidate =>
+
+            normalize(candidate.ingredients) !==
+            normalize(first.ingredients)
+
+        );
+
+        if (conflicting) {
+            return null;
+        }
+
+        // Web extraction requires additional verification.
+        // Do not save an unconfirmed formula as verified.
+
+        return first;
+
+    },
+
+
+    async identify(productName, photo = null) {
+
+        const name = String(productName || "").trim();
 
         if (name.length < 3) {
 
@@ -179,118 +312,86 @@ export const ProductIdentificationService = {
 
         }
 
+        const query = await this.buildSearchQuery(
+            name,
+            photo
+        );
 
-        let results;
+        let lookupFailed = false;
 
         try {
 
-            results = await ProductLookupService.search(name);
+            const product =
+                await this.searchOpenBeautyFacts(query);
+
+            if (product) {
+
+                return createVerifiedResult(
+                    product,
+                    name
+                );
+
+            }
 
         } catch (error) {
 
-            console.warn(
-                "Automatic identification failed:",
-                error
-            );
+            lookupFailed = true;
 
-            return createUnverifiedResult(
-                name,
-                "lookup_failed"
+            console.warn(
+                "Open Beauty Facts unavailable:",
+                error
             );
 
         }
 
+        try {
 
-        if (!results.length) {
+            const candidate = await this.searchWeb(
+                query
+            );
+
+            if (candidate) {
+
+                console.info(
+                    "Potential ingredient list:",
+                    candidate
+                );
+
+                return {
+
+                    ...createUnverifiedResult(
+                        name,
+                        "uncertain"
+                    ),
+
+                    ingredientSource: "Firecrawl",
+
+                    ingredientSourceUrl: candidate.sourceUrl
+
+                };
+
+            }
 
             return createUnverifiedResult(
                 name,
                 "not_found"
             );
 
-        }
+        } catch (error) {
 
-
-        const rankedResults = results
-
-            .map(product => ({
-
-                product,
-
-                score: calculateMatch(name, product)
-
-            }))
-
-            .sort((a, b) => b.score - a.score);
-
-
-        const bestMatch = rankedResults[0];
-
-        const secondMatch = rankedResults[1];
-
-
-        const sufficientlyClose =
-            bestMatch.score >= 0.85;
-
-
-        const ambiguous =
-
-            secondMatch &&
-
-            bestMatch.score - secondMatch.score < 0.08 &&
-
-            normalize(bestMatch.product.ingredients) !==
-            normalize(secondMatch.product.ingredients);
-
-
-        if (!sufficientlyClose || ambiguous) {
+            console.warn(
+                "Web identification failed:",
+                error
+            );
 
             return createUnverifiedResult(
                 name,
-                "uncertain"
+                lookupFailed
+                    ? "lookup_failed"
+                    : "not_found"
             );
 
         }
-
-
-        const product = bestMatch.product;
-
-        const ingredients = product.ingredients || "";
-
-        const analysis = IngredientService.analyze(
-            ingredients
-        );
-
-
-        return {
-
-            name: product.name || name,
-
-            brand: product.brand || "",
-
-            category: detectCategory(product),
-
-            barcode: product.barcode || null,
-
-            ingredients,
-
-            keyIngredients: analysis.keyIngredients,
-
-            ingredientGroups: analysis.groups,
-
-            ingredientSource: product.source,
-
-            ingredientSourceUrl: product.sourceUrl,
-
-            identificationStatus: ingredients.trim()
-
-                ? "ingredients_found"
-
-                : "ingredients_missing",
-
-            identifiedAt: new Date().toISOString()
-
-        };
 
     }
 
